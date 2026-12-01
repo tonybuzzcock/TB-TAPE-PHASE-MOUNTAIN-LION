@@ -39,7 +39,7 @@ PatchWork). Built and tested on GitHub Actions.
   centre meter shows deck B against deck A on a square-root scale, so the
   region round zero is wide open. **BYPASS** is this plugin's own (it never
   touches the host's bypass) and passes the dry input delayed by the latency,
-  so nothing jumps. Named presets, 8 slots.
+  so nothing jumps. Named presets, 6 slots.
 
 ## Estimates to tune by ear
 

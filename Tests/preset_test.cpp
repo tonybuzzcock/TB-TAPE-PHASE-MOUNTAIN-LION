@@ -46,28 +46,28 @@ int main()
     check (same, "every value round-trips");
 
     // Another instance adds a slot; the first one reloads before saving its own
-    b.put (7, v2); b.save();
+    b.put (5, v2); b.save();
     a.load(); a.put (0, v2); a.save();
     PresetStore c; c.setPath (file); c.load();
-    check (c.has (0) && c.has (2) && c.has (7), "slots from different instances are kept");
+    check (c.has (0) && c.has (2) && c.has (5), "slots from different instances are kept");
 
     // Names: saved, reloaded, kept when the slot's settings are saved again,
     // cleaned (one line, trimmed, 40 characters at most)
     c.setName (2, "  Big slow flange\nwith POS  ");
-    c.setName (7, "Slapback");
+    c.setName (5, "Slapback");
     c.save();
     PresetStore n; n.setPath (file); n.load();
-    check (n.name (2) == "Big slow flange with POS" && n.name (7) == "Slapback" && n.name (0).empty(),
+    check (n.name (2) == "Big slow flange with POS" && n.name (5) == "Slapback" && n.name (0).empty(),
            "names round-trip, cleaned to one line");
     n.put (2, v2); n.save();
     PresetStore n2; n2.setPath (file); n2.load();
     check (n2.name (2) == "Big slow flange with POS", "re-saving a slot keeps its name");
-    n2.setName (7, std::string (60, 'x'));
-    check (n2.name (7).size() == (size_t) kMaxPresetName, "long names cut to 40 characters");
-    n2.setName (7, "");
+    n2.setName (5, std::string (60, 'x'));
+    check (n2.name (5).size() == (size_t) kMaxPresetName, "long names cut to 40 characters");
+    n2.setName (5, "");
     n2.save();
     PresetStore n3; n3.setPath (file); n3.load();
-    check (n3.has (7) && n3.name (7).empty(), "a name can be cleared");
+    check (n3.has (5) && n3.name (5).empty(), "a name can be cleared");
 
     // Damaged lines are skipped, out-of-range values clamped, short lines padded
     FILE* f = std::fopen (file.c_str(), "a");

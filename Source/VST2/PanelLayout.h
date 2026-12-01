@@ -10,7 +10,7 @@
 //   PLAY / PAUSE keys,   |  POLARITY: NORMAL / INVERT |
 //   SPEED  WOW  AGE      |                            |
 //   ---------------------------------------------------------------------
-//   TB logo | AT END: HOLD LOOP BOUNCE | CUE ON PLAY | INPUT OUTPUT | BYPASS | SAVE 1-8 | readout
+//   TB logo | AT END: HOLD LOOP BOUNCE | CUE ON PLAY | INPUT OUTPUT | BYPASS | SAVE 1-6 | readout
 
 #ifndef TBTAPEPHASE_PANELLAYOUT_H
 #define TBTAPEPHASE_PANELLAYOUT_H
@@ -94,16 +94,16 @@ const Ctl kCtls[] = {
     { kEnd,       kCtlSelect,    217.0, kStripKeyY, 54.0, kStripKeyH, 0.5f, "LOOP" },
     { kEnd,       kCtlSelect,    274.0, kStripKeyY, 54.0, kStripKeyH, 1.0f, "BOUNCE" },
     { kCueOnPlay, kCtlToggle,    348.0, kStripKeyY, 70.0, kStripKeyH, 0.0f, "CUE ON PLAY" },
-    { kInput,     kCtlSmallKnob, 420.0, 424.0, kSmallR, 0.0, 0.0f, "INPUT" },
-    { kOutput,    kCtlSmallKnob, 484.0, 424.0, kSmallR, 0.0, 0.0f, "OUTPUT" },
-    { kBypass,    kCtlToggle,    556.0, kStripKeyY, 60.0, kStripKeyH, 0.0f, "BYPASS" },   // this plugin only
+    { kInput,     kCtlSmallKnob, 426.0, 424.0, kSmallR, 0.0, 0.0f, "INPUT" },
+    { kOutput,    kCtlSmallKnob, 502.0, 424.0, kSmallR, 0.0, 0.0f, "OUTPUT" },
+    { kBypass,    kCtlToggle,    580.0, kStripKeyY, 60.0, kStripKeyH, 0.0f, "BYPASS" },   // this plugin only
 };
 const int kNumCtls = (int) (sizeof (kCtls) / sizeof (kCtls[0]));
 
 // Presets and readout
-const double kSaveX = 598.0, kSaveY = 410.0, kSaveW = 50.0, kSaveH = 32.0;
-const double kSlotX0 = 656.0, kSlotPitch = 38.0, kSlotW = 33.0, kSlotY = 410.0, kSlotH = 32.0;
-const double kReadX = 984.0, kReadY = 408.0, kReadW = 304.0, kReadH = 36.0;
+const double kSaveX = 640.0, kSaveY = 410.0, kSaveW = 50.0, kSaveH = 32.0;
+const double kSlotX0 = 704.0, kSlotPitch = 42.0, kSlotW = 36.0, kSlotY = 410.0, kSlotH = 32.0;
+const double kReadX = 970.0, kReadY = 408.0, kReadW = 318.0, kReadH = 36.0;
 
 inline double slotCx (int k) { return kSlotX0 + k * kSlotPitch + kSlotW * 0.5; }
 inline double slotCy ()      { return kSlotY + kSlotH * 0.5; }

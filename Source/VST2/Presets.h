@@ -1,5 +1,5 @@
 // Presets.h
-// Eight user preset slots, each holding every parameter and a name, kept in one small
+// Six user preset slots, each holding every parameter and a name, kept in one small
 // text file so all instances and sessions share them:
 //   Mac:   ~/Library/Application Support/TB/TB Tape Phase/Presets.txt
 //   other: ~/.config/TB/TB Tape Phase/Presets.txt
@@ -16,7 +16,7 @@
 namespace tbtapephase
 {
 
-enum { kNumPresetSlots = 8, kMaxPresetName = 40 };
+enum { kNumPresetSlots = 6, kMaxPresetName = 40 };
 
 class PresetStore
 {

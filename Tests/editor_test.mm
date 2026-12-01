@@ -400,7 +400,7 @@ int main (int argc, char** argv)
 
     // A long name fits the readout
     click (win, panel, savePt);
-    click (win, panel, SLOT (5));
+    click (win, panel, SLOT (4));
     field = nil;
     for (NSView* sv in [panel subviews]) if ([sv isKindOfClass: [NSTextField class]]) field = (NSTextField*) sv;
     if (field)
@@ -412,7 +412,7 @@ int main (int argc, char** argv)
     renderPNG (panel, dir + "/panel_long_name.png");
 
     const float before = e->getParameter (e, kDrift);
-    click (win, panel, SLOT (7));                   // empty slot 8
+    click (win, panel, SLOT (5));                   // empty slot 6
     check (e->getParameter (e, kDrift) == before, "an empty slot changes nothing");
     e->setParameter (e, kPolarity, 0.0f);
     e->setParameter (e, kDrift, kDefaults[kDrift]);

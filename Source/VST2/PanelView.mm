@@ -579,8 +579,8 @@ const CGFloat kOffArcR = 118.0;
     }
     drawText ("AT END OF SWEEP", boldFont (9.5), ink(), 217.0, 457.0, 0.6);
     drawText ("HOST PLAY", boldFont (9.5), ink(), 348.0, 457.0, 0.6);
-    drawText ("THIS PLUGIN", boldFont (9.5), ink(), 556.0, 457.0, 0.6);
-    drawText ("PRESETS", boldFont (9.5), ink(), (kSaveX + kSlotX0 + 7 * kSlotPitch + kSlotW) * 0.5, 457.0, 0.6);
+    drawText ("THIS PLUGIN", boldFont (9.5), ink(), 580.0, 457.0, 0.6);
+    drawText ("PRESETS", boldFont (9.5), ink(), (kSaveX + kSlotX0 + (kNumPresetSlots - 1) * kSlotPitch + kSlotW) * 0.5, 457.0, 0.6);
 
     // The TB electronic logo, bottom left
     tblogo::drawTBLogo (NSMakeRect (18.0, 396.0, 104.0, 66.0));
