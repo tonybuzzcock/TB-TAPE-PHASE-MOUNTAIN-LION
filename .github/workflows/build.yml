@@ -1,0 +1,99 @@
+name: Build and test
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # lets tagged builds attach the .vst to a GitHub Release
+
+env:
+  DSP_SRC: Source/DSP/TapePhase.cpp
+  VST_NAME: TB Tape Phase
+  VST_ZIP: TB-TAPE-PHASE-mountain-lion-vst.zip
+
+jobs:
+  linux-tests:
+    name: DSP and plugin tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: DSP tests (C++98)
+        run: make -C Tests run CXX=g++
+
+      - name: Plugin tests in a mini VST host
+        run: make -C Tests vst-run CXX=g++
+
+      - name: Upload demo renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-renders
+          path: Tests/renders/*.wav
+
+  mountain-lion-vst:
+    name: TB Tape Phase.vst for OS X 10.8.5 Mountain Lion (Intel)
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and verify the bundle
+        run: scripts/build_vst_mac.sh
+
+      - name: Load the bundle in a mini VST host and test it
+        run: |
+          xcrun clang++ -arch x86_64 -mmacosx-version-min=10.8.5 -std=c++98 -stdlib=libc++ -O2 \
+            Tests/vst_host_test.cpp $DSP_SRC -o build/vst_host_test
+          build/vst_host_test "build/$VST_NAME.vst/Contents/MacOS/TBTapePhase"
+
+      - name: Open the panel offscreen, drive its controls, render screenshots
+        run: |
+          xcrun clang++ -arch x86_64 -fno-objc-arc -framework Cocoa -O1 \
+            Tests/editor_test.mm -o build/editor_test
+          mkdir -p build/gui
+          build/editor_test "build/$VST_NAME.vst/Contents/MacOS/TBTapePhase" build/gui
+
+      - name: Upload panel screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: panel-screenshots
+          path: build/gui/*.png
+
+      - name: Publish panel screenshots to the gui-preview branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -rf /tmp/preview && mkdir /tmp/preview && cp build/gui/*.png /tmp/preview/
+          cd /tmp/preview
+          git init -q && git checkout -q -b gui-preview
+          git -c user.name="github-actions" -c user.email="actions@github.com" add .
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -q -m "Panel screenshots for $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gui-preview
+
+      - name: Run the DSP test suite on the Intel runner
+        run: |
+          xcrun clang++ -arch x86_64 -mmacosx-version-min=10.8.5 -std=c++98 -stdlib=libc++ -O2 \
+            $DSP_SRC Tests/tapephase_test.cpp -o build/tapephase_test
+          mkdir -p build/renders
+          build/tapephase_test build/renders
+
+      - name: Upload the plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: TB-TAPE-PHASE-mountain-lion-vst
+          path: build/${{ env.VST_ZIP }}
+
+      - name: Attach to GitHub Release (tagged builds only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "build/$VST_ZIP" \
+            --title "TB Tape Phase $GITHUB_REF_NAME" \
+            --notes "VST 2.4 tape phasing plugin, 64-bit Intel, OS X 10.8.5 Mountain Lion and later. Unzip and copy \"TB Tape Phase.vst\" to /Library/Audio/Plug-Ins/VST." \
+          || gh release upload "$GITHUB_REF_NAME" "build/$VST_ZIP" --clobber
