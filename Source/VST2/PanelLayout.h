@@ -94,8 +94,8 @@ const Ctl kCtls[] = {
     { kEnd,       kCtlSelect,    217.0, kStripKeyY, 54.0, kStripKeyH, 0.5f, "LOOP" },
     { kEnd,       kCtlSelect,    274.0, kStripKeyY, 54.0, kStripKeyH, 1.0f, "BOUNCE" },
     { kCueOnPlay, kCtlToggle,    348.0, kStripKeyY, 70.0, kStripKeyH, 0.0f, "CUE ON PLAY" },
-    { kInput,     kCtlSmallKnob, 424.0, 424.0, kSmallR, 0.0, 0.0f, "INPUT" },
-    { kOutput,    kCtlSmallKnob, 492.0, 424.0, kSmallR, 0.0, 0.0f, "OUTPUT" },
+    { kInput,     kCtlSmallKnob, 420.0, 424.0, kSmallR, 0.0, 0.0f, "INPUT" },
+    { kOutput,    kCtlSmallKnob, 484.0, 424.0, kSmallR, 0.0, 0.0f, "OUTPUT" },
     { kBypass,    kCtlToggle,    556.0, kStripKeyY, 60.0, kStripKeyH, 0.0f, "BYPASS" },   // this plugin only
 };
 const int kNumCtls = (int) (sizeof (kCtls) / sizeof (kCtls[0]));

@@ -161,7 +161,7 @@ NSRect ctlRect (const Ctl& c)
     return NSMakeRect (c.cx - c.w * 0.5, c.cy - c.h * 0.5, c.w, c.h);
 }
 
-const double kVuZeroDbfs = -10.0;        // 0 VU on the decks' meters, peak dBFS
+const double kVuZeroDbfs = -6.0;         // 0 VU on the decks' meters, peak dBFS
 
 // VU scale position (-45 .. +45 degrees) for a level in dB re 0 VU
 CGFloat vuAngle (double dbVu)
@@ -398,8 +398,7 @@ const CGFloat kOffArcR = 118.0;
         case kSpeedA: case kSpeedB: drawEnds (c.cx, c.cy, r, "-1", "+1", "0"); break;
         case kOffset:               drawEnds (c.cx, c.cy, r, "-20", "+20", "0 ms"); break;
         case kBalance:              drawEnds (c.cx, c.cy, r, "A", "B", "A = B"); break;
-        case kInput:                drawEnds (c.cx, c.cy, r, "-12", "+12", 0); break;
-        case kOutput:               drawEnds (c.cx, c.cy, r, "-24", "+24", 0); break;
+        case kInput: case kOutput:  break;      // ticks only; the readout gives the dB
         default:                    drawNumbers (c.cx, c.cy, r); break;
     }
 }
