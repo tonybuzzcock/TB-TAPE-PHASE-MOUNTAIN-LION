@@ -19,7 +19,10 @@ PatchWork). Built and tested on GitHub Actions.
   stays clean even when the gap is a fraction of a sample.
 - **SPEED** on each deck (+/-1 %, fine near zero) sets the sweep. Deck B faster
   than deck A catches it up: 0.1 % = 1 ms per second. **DRIFT** adds a slow
-  random wander of the two motors, so no two passes are the same.
+  random wander of the two motors, so no two passes are the same. The sweep
+  slows as the decks meet (to a fifth of the set speed at zero, back to full
+  speed a few ms away), so each pass lingers in the jet as it does when you
+  ease the pause button out, rather than flying through it.
 - Each deck has its own **WOW & FLUTTER** (reel and capstan wow plus flutter and
   scrape) and **TAPE AGE**: saturation, head bump, top loss (16 kHz new down
   to about 6 kHz old), hiss and, on old tape, dropouts. So the copies never
@@ -47,7 +50,8 @@ These are named constants at the top of `Source/DSP/TapePhase.cpp`:
 the 30 ms common delay and 40 ms maximum gap, wow 0.35 % / flutter 0.12 % peak at
 10, motor drift 0.10 % rms at 10, HF corner 16 kHz -> 6 kHz with age, head bump
 90 Hz +1..3 dB, hiss -84..-60 dBFS, dropouts above age 4.5, the 40 ms re-cue fade,
-and the 0.25 s ease at a BOUNCE turn.
+the 0.25 s ease at a BOUNCE turn, and the linger near zero (a fifth of the
+speed at zero, over about 1.2 ms either side).
 
 ## Install
 

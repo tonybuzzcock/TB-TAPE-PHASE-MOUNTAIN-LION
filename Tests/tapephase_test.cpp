@@ -233,7 +233,7 @@ int main (int argc, char** argv)
         // A sweep through zero, inverted: the level collapses as the decks pass
         clean (t, 4.0);
         t.setPolarityInverted (true);
-        t.setSpeedPct (1, 0.1);                         // B catches up at 1 ms/s: zero at 4 s
+        t.setSpeedPct (1, 0.1);                         // B catches up at 1 ms/s, easing through zero
         t.setTapeAge (0, 0.3); t.setTapeAge (1, 0.3); t.setWowFlutter (0, 0.2); t.setWowFlutter (1, 0.2);
         t.prepare (kSr);
         in = noise (0.3, 8.0, 3u);
@@ -244,10 +244,10 @@ int main (int argc, char** argv)
         {
             const size_t a = (size_t) w * 220, b = a + 882;
             const double v = rmsRange (y, a, b);
-            if (w >= 780 && w <= 830) dip = std::min (dip, v);
-            if (w < 300 || w > 1300) around = std::max (around, v);
+            if (w >= 300) dip = std::min (dip, v);       // B passes A after about 5 s
+            if (w < 300) around = std::max (around, v);
         }
-        std::printf ("  negative sweep through zero at 4 s: %.1f dB below the rest\n", db (around, dip));
+        std::printf ("  negative sweep through zero: %.1f dB below the rest\n", db (around, dip));
         check (db (around, dip) > 15.0, "the level collapses as deck B passes deck A");
         writeWav (dir + "/sweep_negative_noise.wav", y, y, kSr);
     }
@@ -259,30 +259,48 @@ int main (int argc, char** argv)
         t.setSpeedPct (1, 0.1);
         t.setEndMode (kEndHold);
         t.prepare (kSr);
-        std::vector<float> z (kSr * 4, 0.0f);
+        std::vector<float> z (kSr * 2, 0.0f);
         run (t, z);
-        const double x4 = t.currentOffsetMs();
-        std::printf ("  after 4 s: %.3f ms (expect 4.0)\n", x4);
-        check (std::fabs (x4 - 4.0) < 0.02, "SPEED difference sets the sweep rate");
-        std::vector<float> zz (kSr * 50, 0.0f);
+        const double x2 = t.currentOffsetMs();
+        std::printf ("  after 2 s: %.3f ms (expect about 6.0)\n", x2);
+        check (std::fabs (x2 - 6.0) < 0.03, "away from zero, SPEED difference sets the sweep rate");
+
+        // Lingering near zero: time to go from +1 ms to -1 ms
+        double tPlus = -1.0, tMinus = -1.0;
+        std::vector<float> slice (kSr / 100, 0.0f);
+        for (int s10 = 0; s10 < 2000 && tMinus < 0.0; ++s10)
+        {
+            run (t, slice);
+            const double now = 2.0 + 0.01 * (s10 + 1);
+            if (tPlus < 0.0 && t.currentOffsetMs() <= 1.0) tPlus = now;
+            if (tMinus < 0.0 && t.currentOffsetMs() <= -1.0) tMinus = now;
+        }
+        double expect = 0.0;
+        for (int k = 0; k < 2000; ++k) { const double x = -1.0 + 2.0 * (k + 0.5) / 2000.0; expect += (2.0 / 2000.0) / TapePhase::lingerFactor (x); }
+        std::printf ("  +1 ms to -1 ms took %.2f s (%.2f s expected; 2.00 s without lingering)\n", tMinus - tPlus, expect);
+        check (std::fabs ((tMinus - tPlus) - expect) < 0.05 && tMinus - tPlus > 3.5, "the sweep lingers through zero");
+        std::vector<float> zz (kSr * 60, 0.0f);
         run (t, zz);
-        std::printf ("  HOLD after 54 s: %.2f ms\n", t.currentOffsetMs());
+        std::printf ("  HOLD after a minute: %.2f ms\n", t.currentOffsetMs());
         check (std::fabs (t.currentOffsetMs() + TapePhase::maxOffsetMs()) < 1e-6, "HOLD stops at the end of travel");
 
         t.setEndMode (kEndBounce);
         t.prepare (kSr);
-        std::vector<float> z20 (kSr * 20, 0.0f);
-        run (t, z20);
-        std::printf ("  BOUNCE after 20 s: %.3f ms (expect -4: down to -8 at 16 s, back up)\n", t.currentOffsetMs());
-        check (std::fabs (t.currentOffsetMs() + 4.0) < 0.6, "BOUNCE turns round at -OFFSET (easing round the turn)");
+        std::vector<float> z22 (kSr * 22, 0.0f);
+        run (t, z22);
+        const double xb1 = t.currentOffsetMs();
+        run (t, slice);
+        const double xb2 = t.currentOffsetMs();
+        std::printf ("  BOUNCE after 22 s: %.3f ms, heading %s\n", xb1, xb2 > xb1 ? "up" : "down");
+        check (xb1 > -8.6 && xb1 < -1.0 && xb2 > xb1, "BOUNCE turns round at -OFFSET and heads back");
 
         t.setEndMode (kEndLoop);
         t.prepare (kSr);
         const int c0 = t.cueCount();
-        std::vector<float> z18 (kSr * 18, 0.0f);
-        run (t, z18);
-        std::printf ("  LOOP after 18 s: %.3f ms (expect 6: re-cued at 16 s), %d re-cue(s)\n", t.currentOffsetMs(), t.cueCount() - c0);
-        check (std::fabs (t.currentOffsetMs() - 6.0) < 0.05 && t.cueCount() - c0 == 1, "LOOP re-cues to OFFSET past -OFFSET");
+        run (t, z22);
+        std::printf ("  LOOP after 22 s: %.3f ms, %d re-cue(s)\n", t.currentOffsetMs(), t.cueCount() - c0);
+        check (t.cueCount() - c0 == 1 && t.currentOffsetMs() > 2.0 && t.currentOffsetMs() <= 8.0,
+               "LOOP re-cues to OFFSET past -OFFSET");
 
         // Deck A faster: B falls further behind, away from zero; LOOP waits at the end
         clean (t, 8.0);

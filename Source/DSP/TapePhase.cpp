@@ -20,6 +20,10 @@ namespace
     const double kMinTurnMs       = 1.0;     // BOUNCE / LOOP turn-round with OFFSET at 0
     const double kCueFadeSec      = 0.04;    // RELEASE crossfade
     const double kTurnSec         = 0.25;    // BOUNCE: the transport eases round the turn
+    // Lingering near zero: the sweep slows as the decks meet, so more of each
+    // pass is spent in the jet. Speed x (kLingerMin + (1 - kLingerMin)(1 - e^(-|gap| / kLingerMs)))
+    const double kLingerMin       = 0.2;     // speed at zero, share of the set speed
+    const double kLingerMs        = 1.2;     // how far either side of zero it takes effect
     const double kPauseFadeSec    = 0.02;    // PLAY / PAUSE fade
     const double kThumbSec        = 0.06;    // OFFSET inertia (two of these in series)
     const double kPotSec          = 0.01;    // other knobs
@@ -197,6 +201,11 @@ void TapePhase::setEndMode (int m)                { endMode = m < kEndHold ? kEn
 void TapePhase::setInputGainDb (double dB)        { inT = std::pow (10.0, clampd (dB, -60.0, 24.0) / 20.0); }
 void TapePhase::setOutputGainDb (double dB)       { outT = std::pow (10.0, clampd (dB, -60.0, 36.0) / 20.0); }
 
+double TapePhase::lingerFactor (double gapMs)
+{
+    return kLingerMin + (1.0 - kLingerMin) * (1.0 - std::exp (-std::fabs (gapMs) / kLingerMs));
+}
+
 double TapePhase::hfCornerHz (double age)   { return kHfNewHz * (1.0 - kHfOldShare * clampd (age, 0.0, 1.0)); }
 double TapePhase::hissDb (double age)       { return age < 0.02 ? -200.0 : kHissDbNew + (kHissDbOld - kHissDbNew) * clampd (age, 0.0, 1.0); }
 double TapePhase::wowPeakPct (double v)     { return 100.0 * kWowPeak * std::pow (clampd (v, 0.0, 1.0), 1.3); }
@@ -334,7 +343,7 @@ void TapePhase::updateTransport()
     lastRate = rate;
     dirS += (dir - dirS) * (1.0 - std::exp (-dt / kTurnSec));
     const double v = -dir * rate * 1000.0;          // ms per second, the way it is heading
-    travelMs += -dirS * rate * 1000.0 * dt;
+    travelMs += -dirS * rate * 1000.0 * dt * lingerFactor (xMs);
     double x = off + travelMs;
     if (x > kMaxOffsetMs)  { travelMs = kMaxOffsetMs - off;  x = kMaxOffsetMs; }
     if (x < -kMaxOffsetMs) { travelMs = -kMaxOffsetMs - off; x = -kMaxOffsetMs; }

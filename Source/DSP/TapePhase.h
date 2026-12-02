@@ -19,6 +19,8 @@
 //   on old tape. So the two copies never cancel perfectly, as on real decks.
 //   BALANCE blends the decks (equal = deepest notches), POLARITY flips deck B
 //   (the hollow "negative" sweep that nearly vanishes at zero).
+//   The sweep slows as the decks meet (lingering in the jet) and runs at the
+//   set speed elsewhere.
 //   END says what happens when the sweep runs out: HOLD (stay there), LOOP
 //   (re-cue to OFFSET once the sweep has crossed zero and gone as far again)
 //   or BOUNCE (turn round at +/-|OFFSET| and sweep back).
@@ -81,6 +83,7 @@ public:
     double relativeSpeedPct() const { return lastRate * 100.0; }      // B relative to A, drift included
 
     // Static helpers
+    static double lingerFactor (double gapMs);      // sweep speed share at this gap
     static double hfCornerHz (double age);
     static double hissDb (double age);
     static double wowPeakPct (double v);
