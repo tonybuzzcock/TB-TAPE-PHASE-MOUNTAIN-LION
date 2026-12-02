@@ -26,7 +26,10 @@ PatchWork). Built and tested on GitHub Actions.
 - Each deck has its own **WOW & FLUTTER** (reel and capstan wow plus flutter and
   scrape) and **TAPE AGE**: saturation, head bump, top loss (16 kHz new down
   to about 6 kHz old), hiss and, on old tape, dropouts. So the copies never
-  cancel perfectly, just as with real decks.
+  cancel perfectly, just as with real decks. Deck B is also a slightly
+  different machine (0.4 dB lower, a little less top, its head bump at 100 Hz
+  and its heads a touch out of alignment), so the jet at zero goes deep
+  (about -23 dB, inverted) but never drops to digital silence.
 - **BALANCE** blends the decks (A = B gives the deepest notches). **POLARITY**
   INVERT flips deck B for the hollow "negative" sweep that nearly vanishes at
   zero.
@@ -50,7 +53,8 @@ These are named constants at the top of `Source/DSP/TapePhase.cpp`:
 the 30 ms common delay and 40 ms maximum gap, wow 0.35 % / flutter 0.12 % peak at
 10, motor drift 0.10 % rms at 10, HF corner 16 kHz -> 6 kHz with age, head bump
 90 Hz +1..3 dB, hiss -84..-60 dBFS, dropouts above age 4.5, the 40 ms re-cue fade,
-the 0.25 s ease at a BOUNCE turn, and the linger near zero (a fifth of the
+the 0.25 s ease at a BOUNCE turn, the deck B differences (-0.4 dB, 95 % of the top, 100 Hz bump,
+20 kHz all-pass for head alignment), and the linger near zero (a fifth of the
 speed at zero, over about 1.2 ms either side).
 
 ## Install

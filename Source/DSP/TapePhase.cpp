@@ -55,6 +55,12 @@ namespace
     const double kDropAge         = 0.45;    // dropouts above this age
     const double kDropRate        = 0.6;     // per second at age 1 (scaled from kDropAge)
 
+    // Two machines never match. Deck A is the reference; deck B's differences:
+    const double kMatchTrimDb     = -0.4;    // level
+    const double kMatchHfMul      = 0.95;    // HF corner, share of deck A's
+    const double kMatchBumpHz     = 100.0;   // head bump (deck A: kBumpHz)
+    const double kMatchAzimuthHz  = 20000.0; // head alignment: a first-order all-pass corner
+
     const double kTwoPi = 6.283185307179586;
 
     double clampd (double v, double lo, double hi) { return v < lo ? lo : (v > hi ? hi : v); }
@@ -106,6 +112,12 @@ TapePhase::TapePhase()
         d.dropEnv = 1.0; d.dropTarget = 1.0; d.dropLeft = 0;
         d.drive = 0.8;
         for (int i = 0; i < 4; ++i) { d.ph[i] = 0.0; d.rate[i] = d.rateT[i] = 1.0; }
+        d.trim = k ? std::pow (10.0, kMatchTrimDb / 20.0) : 1.0;
+        d.hfMul = k ? kMatchHfMul : 1.0;
+        d.bumpHz = k ? kMatchBumpHz : kBumpHz;
+        d.apHz = k ? kMatchAzimuthHz : 0.0;
+        d.apC = 0.0;
+        d.apX[0] = d.apX[1] = d.apY[0] = d.apY[1] = 0.0;
     }
     deck[1].speed = 0.001;
 
@@ -166,7 +178,12 @@ void TapePhase::reset()
         // the two decks' motors start out of step with each other
         static const double phase0[2][4] = { { 0.0, 0.3, 0.1, 0.6 }, { 0.45, 0.8, 0.35, 0.15 } };
         for (int i = 0; i < 4; ++i) { d.ph[i] = phase0[k][i]; d.rate[i] = d.rateT[i] = 1.0; }
-        for (int c = 0; c < 2; ++c) { d.bump[c].reset(); d.hf[c].reset(); d.lowCut[c].reset(); }
+        for (int c = 0; c < 2; ++c) { d.bump[c].reset(); d.hf[c].reset(); d.lowCut[c].reset(); d.apX[c] = d.apY[c] = 0.0; }
+        if (d.apHz > 0.0)
+        {
+            const double t = std::tan (kPi * std::min (d.apHz, 0.45 * fs) / fs);
+            d.apC = (t - 1.0) / (t + 1.0);
+        }
         applyAge (d);
         d.modS = 0.0;
     }
@@ -243,8 +260,8 @@ void TapePhase::applyAge (Deck& d)
     if (std::fabs (d.age - d.appliedAge) < 0.002) return;
     d.appliedAge = d.age;
     const double age = d.age;
-    const double fc = warp (hfCornerHz (age), fs);
-    const double fb = warp (kBumpHz, fs);
+    const double fc = warp (hfCornerHz (age) * d.hfMul, fs);
+    const double fb = warp (d.bumpHz, fs);
     const double A = std::pow (10.0, (kBumpDb0 + kBumpDbAge * age) / 40.0);
     const double w = kTwoPi * fb;
     for (int c = 0; c < 2; ++c)
@@ -400,7 +417,13 @@ inline double TapePhase::tapePath (Deck& d, int ch, double v)
     v = d.bump[ch].tick (v);
     v = d.hf[ch].tick (v);
     v = d.lowCut[ch].tick (v);
-    return v * d.dropEnv;
+    if (d.apHz > 0.0)
+    {
+        const double y = d.apC * v + d.apX[ch] - d.apC * d.apY[ch];
+        d.apX[ch] = v; d.apY[ch] = y;
+        v = y;
+    }
+    return v * d.dropEnv * d.trim;
 }
 
 void TapePhase::processImpl (const float* const* in, float* const* out, int nch, int n)

@@ -203,7 +203,7 @@ int main (int argc, char** argv)
             worstP = std::min (worstP, db (sineAmp (y, kSr / 4, kSr / 2, fP[k]), 0.1));
         }
         std::printf ("  notches no shallower than %.1f dB, peaks no lower than %+.2f dB\n", worstN, worstP);
-        check (worstN < -40.0, "notches deep at 250, 750, 1250 Hz");
+        check (worstN < -25.0, "notches deep at 250, 750, 1250 Hz (as deep as two real machines allow)");
         check (worstP > -1.0 && worstP < 1.5, "peaks at 500, 1000, 1500 Hz near unity");
 
         // inverted: notches and peaks swap
@@ -215,7 +215,7 @@ int main (int argc, char** argv)
         y = run (t, sine (250.0, 0.1, 0.5));
         const double p250 = db (sineAmp (y, kSr / 4, kSr / 2, 250.0), 0.1);
         std::printf ("  POLARITY inverted: 500 Hz %.1f dB, 250 Hz %+.2f dB\n", n500, p250);
-        check (n500 < -40.0 && p250 > -1.0, "POLARITY swaps notches and peaks");
+        check (n500 < -25.0 && p250 > -1.0, "POLARITY swaps notches and peaks");
         // and at 0 Hz-ish, inverted cancels: through zero, everything goes
     }
 
@@ -227,8 +227,8 @@ int main (int argc, char** argv)
         std::vector<float> in = noise (0.3, 1.0);
         std::vector<float> y = run (t, in);
         const double r = db (rmsRange (y, kSr / 2, kSr), rmsRange (in, kSr / 2, kSr));
-        std::printf ("  identical decks at zero, inverted: %.1f dB\n", r);
-        check (r < -80.0, "the two copies cancel completely");
+        std::printf ("  decks together at zero, inverted (no wow, new tape): %.1f dB\n", r);
+        check (r < -18.0 && r > -35.0, "deep at zero, but never digital silence: the machines differ a little");
 
         // A sweep through zero, inverted: the level collapses as the decks pass
         clean (t, 4.0);
@@ -249,6 +249,7 @@ int main (int argc, char** argv)
         }
         std::printf ("  negative sweep through zero: %.1f dB below the rest\n", db (around, dip));
         check (db (around, dip) > 15.0, "the level collapses as deck B passes deck A");
+        check (db (around, dip) < 40.0, "but never switches off");
         writeWav (dir + "/sweep_negative_noise.wav", y, y, kSr);
     }
 

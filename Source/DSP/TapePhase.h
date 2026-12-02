@@ -16,7 +16,10 @@
 //   wow and flutter on top.
 //   Each deck then plays its own copy of the tape: a little saturation, the
 //   head bump, high-frequency loss and hiss growing with TAPE AGE, dropouts
-//   on old tape. So the two copies never cancel perfectly, as on real decks.
+//   on old tape. And no two machines match: deck B's level, top end, head bump
+//   and head alignment (phase) are a little different from deck A's, so even
+//   at zero, inverted, the jet goes deep without going digitally silent.
+//   So the two copies never cancel perfectly, as on real decks.
 //   BALANCE blends the decks (equal = deepest notches), POLARITY flips deck B
 //   (the hollow "negative" sweep that nearly vanishes at zero).
 //   The sweep slows as the decks meet (lingering in the jet) and runs at the
@@ -110,6 +113,9 @@ private:
         double hissAmp;
         double dropEnv, dropTarget; int dropLeft;
         double drive;
+        // this machine's own heads and electronics (deck B differs from deck A)
+        double trim, hfMul, bumpHz, apHz, apC;
+        double apX[2], apY[2];
     };
 
     void   cue();
