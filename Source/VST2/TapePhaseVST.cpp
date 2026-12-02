@@ -43,6 +43,9 @@ const char* const kPluginName = "TB Tape Phase";
 
 using namespace tbtapephase;
 
+// Readouts never show minus zero
+inline double noNegZero (double x, double step) { return std::fabs (x) < 0.5 * step ? 0.0 : x; }
+
 void copyString (char* dst, const char* src, size_t maxLen)
 {
     std::strncpy (dst, src, maxLen);
@@ -330,14 +333,17 @@ private:
         switch (kParamKind[index])
         {
             case kPauseSw:    std::strcpy (buf, isOn (v) ? "Pause" : "Play"); break;
-            case kSpeedPct:   std::snprintf (buf, sizeof (buf), "%+.2f", speedPct (v)); break;
+            case kSpeedPct:   std::snprintf (buf, sizeof (buf), "%+.2f", noNegZero (speedPct (v), 0.01)); break;
             case kKnob:       std::snprintf (buf, sizeof (buf), "%.1f", v * 10.0); break;
-            case kOffsetMs:   std::snprintf (buf, sizeof (buf), "%+.1f", offsetMs (v)); break;
+            case kOffsetMs:   std::snprintf (buf, sizeof (buf), "%+.1f", noNegZero (offsetMs (v), 0.1)); break;
             case kBalanceSel:
-                if (std::fabs (v - 0.5f) < 0.005f) std::strcpy (buf, "A = B");
-                else if (v < 0.5f) std::snprintf (buf, sizeof (buf), "A %.0f", (0.5 - v) * 200.0);
-                else               std::snprintf (buf, sizeof (buf), "B %.0f", (v - 0.5) * 200.0);
+            {
+                const int pct = (int) std::floor (std::fabs (v - 0.5) * 200.0 + 0.5);
+                if (pct == 0)      std::strcpy (buf, "A = B");
+                else if (v < 0.5f) std::snprintf (buf, sizeof (buf), "A %d", pct);
+                else               std::snprintf (buf, sizeof (buf), "B %d", pct);
                 break;
+            }
             case kPolaritySw: std::strcpy (buf, isOn (v) ? "Invert" : "Normal"); break;
             case kTrigger:    std::strcpy (buf, isOn (v) ? "Release" : "-"); break;
             case kEndSel:
@@ -348,8 +354,8 @@ private:
             }
             case kSwitch:     std::strcpy (buf, isOn (v) ? "On" : "Off"); break;
             case kBypassSw:   std::strcpy (buf, isOn (v) ? "Bypass" : "In"); break;
-            case kDb12:       std::snprintf (buf, sizeof (buf), "%+.1f", (v * 2.0 - 1.0) * kInputRangeDb); break;
-            case kDb24:       std::snprintf (buf, sizeof (buf), "%+.1f", (v * 2.0 - 1.0) * kOutputRangeDb); break;
+            case kDb12:       std::snprintf (buf, sizeof (buf), "%+.1f", noNegZero ((v * 2.0 - 1.0) * kInputRangeDb, 0.1)); break;
+            case kDb24:       std::snprintf (buf, sizeof (buf), "%+.1f", noNegZero ((v * 2.0 - 1.0) * kOutputRangeDb, 0.1)); break;
             default:          buf[0] = 0; break;
         }
         copyString (text, buf, kVstMaxParamStrLen);
